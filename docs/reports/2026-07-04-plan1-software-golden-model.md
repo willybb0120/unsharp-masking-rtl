@@ -68,6 +68,22 @@
 | 6 | 1~2 | 55~57 dB | 略優 |
 | 8 | 1~2 | 55~57 dB | 幾乎無增益 |
 
+#### 圖表（可重現：`cd sw && python make_figures.py`）
+
+**圖 1：最大誤差隨 k 小數位數收斂**——kf=4 為明顯膝點，之後平坦。
+
+![最大誤差 vs k_frac_bits](figures/fig1_maxerr_vs_kbits.png)
+
+**圖 2：PSNR 隨 k 小數位數提升**——同樣在 kf=4 後飽和。
+
+![PSNR vs k_frac_bits](figures/fig2_psnr_vs_kbits.png)
+
+**圖 3：選定配置 Q4.4 的誤差分布**——最壞雜訊下仍有 78.8% 像素零誤差、21% 差 1 LSB、僅 0.3% 差 2 LSB。
+
+![誤差分布](figures/fig3_error_hist.png)
+
+> 圖表設計：色盲安全類別色 + 不同 marker 形狀作次要編碼（識別不靠顏色）、去強調格線、膝點標註。
+
 ### 位寬決策（數據支持）
 
 - **k_frac_bits = 4（Q4.4）**：最壞情況誤差 ≤3 LSB，真實影像會遠優於此
@@ -88,7 +104,9 @@ sw/usm/patterns.py        合成測試圖樣
 sw/usm/image_io.py        影像讀寫 + RTL hex 匯出
 sw/sweep/precision_sweep.py  精度掃描 + CSV + PSNR 曲線
 sw/gen_golden.py          黃金測試向量產生
+sw/make_figures.py        產生本報告的論文級 PNG 圖表
 sw/tests/                 26 個單元測試
+docs/reports/figures/     fig1~3 精度分析圖表
 ```
 
 - Commits：`5a9f84b`（core）… `3440a40`（golden），merge `8dab9f5`

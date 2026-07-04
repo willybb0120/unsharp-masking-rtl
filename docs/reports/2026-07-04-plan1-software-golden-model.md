@@ -91,6 +91,30 @@
 - **rounding = True**：比截斷好 1~4 dB
 - 附帶發現：kf=8 仍有 1~2 LSB residual，來源為 blur 截斷而非 k，證明瓶頸不在 k
 
+### 真實影像驗證（cameraman 512×512，標準測試圖）
+
+以定點模型（Q4.4）對真實影像做 unsharp masking，並與浮點理想答案比對：
+
+| 指標 | 數值（k=1.5, Q4.4） |
+|------|------|
+| PSNR（定點 vs 浮點） | **52.71 dB** |
+| 最大誤差 | **1 LSB** |
+| 零誤差像素佔比 | 65.2% |
+
+真實影像誤差（最大 1 LSB）明顯優於 random noise 最壞情況（2~3 LSB），佐證 Q4.4 對實際應用綽綽有餘。
+
+**圖 4：前後對比（全圖 + 局部放大）**——大衣邊緣、建築、草地紋理、腳架明顯更銳利。
+
+![前後對比](figures/fig4_before_after.png)
+
+**圖 5：銳化強度 k 的效果**——k 越大銳化越強，展示暫存器可調 k 的意義。
+
+![k 效果](figures/fig5_k_effect.png)
+
+**圖 6：演算法分析**——左：高頻遮罩 `center − blur`（邊緣被凸顯，即加回去的成分）；右：定點 vs 浮點誤差圖（最大 1 LSB，稀疏分布於紋理區）。
+
+![遮罩與誤差](figures/fig6_mask_error.png)
+
 ---
 
 ## 5. 產出檔案
@@ -105,8 +129,9 @@ sw/usm/image_io.py        影像讀寫 + RTL hex 匯出
 sw/sweep/precision_sweep.py  精度掃描 + CSV + PSNR 曲線
 sw/gen_golden.py          黃金測試向量產生
 sw/make_figures.py        產生本報告的論文級 PNG 圖表
+sw/images/cameraman.png   標準測試圖（來源見 images/SOURCE.md）
 sw/tests/                 26 個單元測試
-docs/reports/figures/     fig1~3 精度分析圖表
+docs/reports/figures/     fig1~6 精度分析與前後對比圖表
 ```
 
 - Commits：`5a9f84b`（core）… `3440a40`（golden），merge `8dab9f5`
@@ -116,7 +141,7 @@ docs/reports/figures/     fig1~3 精度分析圖表
 
 ## 6. 限制與待確認
 
-- **精度數字為 random noise 最壞情況**：論文最終數值需跑實際目標影像（cameraman/Lena 或應用影像）
+- **已補真實影像驗證**（cameraman，最大誤差 1 LSB）；noise 案例保留作為保守的最壞情況上界。若最終目標影像不同，換圖重跑 `make_figures.py` 即可
 - **規格待與學長確認**：影像格式（假設 8-bit 灰階）、實際尺寸、PDK 是否有 SRAM macro
 - **後端工具鏈未定**：Synopsys / Cadence / 學校提供，影響 Plan 2 RTL 寫法
 - 目前無 GitHub remote，僅本地版控

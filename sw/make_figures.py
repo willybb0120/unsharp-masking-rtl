@@ -128,6 +128,82 @@ p3 = os.path.join(OUT, "fig3_error_hist.png")
 fig.savefig(p3, bbox_inches="tight")
 plt.close(fig)
 
+# ===================================================================
+#  真實影像（cameraman）前後對比與分析
+# ===================================================================
+from usm.image_io import load_gray
+
+CAM = os.path.join(HERE, "images", "cameraman.png")
+cam = load_gray(CAM)          # 512x512 8-bit 灰階
+K_DEMO = 1.5
+CFG = dict(k_frac_bits=4, blur_frac_bits=0, rounding=True)
+
+cam_sharp = unsharp_fixed(cam, K_DEMO, **CFG)   # 定點模型 = 硬體輸出
+
+
+def _imshow(ax, img, title, cmap="gray", vmin=0, vmax=255):
+    ax.imshow(img, cmap=cmap, vmin=vmin, vmax=vmax, interpolation="nearest")
+    ax.set_title(title, fontsize=11, color=INK, pad=6)
+    ax.set_xticks([]); ax.set_yticks([])
+    for s in ax.spines.values():
+        s.set_edgecolor("#c3c2b7")
+
+
+# ---- Fig 4: 前後對比（全圖 + 局部放大）----
+crop = (slice(180, 340), slice(180, 340))   # 相機與人物細節區
+fig, axs = plt.subplots(2, 2, figsize=(8, 8.4), dpi=150)
+_imshow(axs[0, 0], cam, "原圖 (input)")
+_imshow(axs[0, 1], cam_sharp, f"銳化後 (k={K_DEMO}, Q4.4)")
+_imshow(axs[1, 0], cam[crop], "原圖 — 局部放大")
+_imshow(axs[1, 1], cam_sharp[crop], "銳化後 — 局部放大")
+fig.suptitle("Unsharp Masking 前後對比（cameraman）", fontsize=14,
+             fontweight="bold", color=INK, x=0.02, ha="left")
+fig.tight_layout(rect=[0, 0, 1, 0.97])
+p4 = os.path.join(OUT, "fig4_before_after.png")
+fig.savefig(p4, bbox_inches="tight"); plt.close(fig)
+
+# ---- Fig 5: 銳化強度 k 的效果 ----
+fig, axs = plt.subplots(1, 4, figsize=(13, 3.6), dpi=150)
+_imshow(axs[0], cam, "原圖")
+for ax, kv in zip(axs[1:], (0.5, 1.0, 2.0)):
+    _imshow(ax, unsharp_fixed(cam, kv, **CFG), f"k = {kv}")
+fig.suptitle("銳化強度 k 的效果（Q4.4）", fontsize=14, fontweight="bold",
+             color=INK, x=0.02, ha="left")
+fig.tight_layout(rect=[0, 0, 1, 0.94])
+p5 = os.path.join(OUT, "fig5_k_effect.png")
+fig.savefig(p5, bbox_inches="tight"); plt.close(fig)
+
+# ---- Fig 6: 高頻遮罩 + 定點vs浮點誤差圖 ----
+from usm.core import weighted_sum as _ws
+ref_cam = unsharp_float(cam, K_DEMO)
+mask = cam.astype(np.float64) - _ws(cam) / 16.0     # 高頻成分 center − blur
+err = np.abs(ref_cam.astype(int) - cam_sharp.astype(int))
+
+fig, axs = plt.subplots(1, 2, figsize=(10, 5), dpi=150)
+m = np.abs(mask).max()
+im0 = axs[0].imshow(mask, cmap="coolwarm", vmin=-m, vmax=m, interpolation="nearest")
+axs[0].set_title("高頻遮罩 center − blur（藍負／紅正）", fontsize=11, color=INK, pad=6)
+axs[0].set_xticks([]); axs[0].set_yticks([])
+fig.colorbar(im0, ax=axs[0], fraction=0.046, pad=0.04)
+
+im1 = axs[1].imshow(err, cmap="Blues", vmin=0, vmax=2, interpolation="nearest")
+axs[1].set_title(f"定點 vs 浮點 誤差 (LSB)  最大={err.max()}", fontsize=11, color=INK, pad=6)
+axs[1].set_xticks([]); axs[1].set_yticks([])
+fig.colorbar(im1, ax=axs[1], fraction=0.046, pad=0.04)
+fig.suptitle("演算法分析：高頻遮罩與量化誤差", fontsize=14, fontweight="bold",
+             color=INK, x=0.02, ha="left")
+fig.tight_layout(rect=[0, 0, 1, 0.95])
+p6 = os.path.join(OUT, "fig6_mask_error.png")
+fig.savefig(p6, bbox_inches="tight"); plt.close(fig)
+
+# ---- 真實影像精度數據（給報告引用）----
+cam_psnr = psnr(ref_cam, cam_sharp)
+cam_maxerr = max_abs_error(ref_cam, cam_sharp)
+cam_hist = error_histogram(ref_cam, cam_sharp)
+exact_pct = 100.0 * cam_hist.get(0, 0) / cam.size
+print(f"[cameraman k={K_DEMO} Q4.4] 定點vs浮點  PSNR={cam_psnr:.2f} dB  "
+      f"maxErr={cam_maxerr} LSB  零誤差={exact_pct:.1f}%")
+
 print("written:")
-for p in (p1, p2, p3):
+for p in (p1, p2, p3, p4, p5, p6):
     print(" ", os.path.relpath(p, os.path.join(HERE, "..")))

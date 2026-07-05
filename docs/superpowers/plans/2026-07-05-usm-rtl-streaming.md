@@ -268,16 +268,16 @@ module tb_window_gen;
     // 一直餵，直到收滿 N 個 window
     while (op < N) begin
       @(posedge clk);
-      if (in_ready && in_valid) begin
-        ip = ip + 1;
-        if (ip < N) in_pixel = stream[ip]; else in_valid = 0;
-      end
-      #1;
+      #1;                        // 先讓輸出穩定再取樣（避免驅動競態）
       if (out_valid) begin
         chk(w0,9*op+0); chk(w1,9*op+1); chk(w2,9*op+2);
         chk(w3,9*op+3); chk(w4,9*op+4); chk(w5,9*op+5);
         chk(w6,9*op+6); chk(w7,9*op+7); chk(w8,9*op+8);
         op = op + 1;
+      end
+      if (in_ready && in_valid) begin   // 邊緣後才改輸入，下個邊緣前穩定
+        ip = ip + 1;
+        if (ip < N) in_pixel = stream[ip]; else in_valid = 0;
       end
     end
     if (errors==0) $display("TEST PASSED (%0d windows)", N);
@@ -443,9 +443,6 @@ module tb_usm_top;
     @(posedge clk); @(posedge clk); rst_n=1; in_valid=1; in_pixel=stream[0];
     while (op < N) begin
       @(posedge clk);
-      if (in_ready && in_valid) begin
-        ip=ip+1; if (ip<N) in_pixel=stream[ip]; else in_valid=0;
-      end
       #1;
       if (out_valid) begin
         if (out_pixel !== gold[op]) begin
@@ -453,6 +450,9 @@ module tb_usm_top;
           errors=errors+1;
         end
         op=op+1;
+      end
+      if (in_ready && in_valid) begin
+        ip=ip+1; if (ip<N) in_pixel=stream[ip]; else in_valid=0;
       end
     end
     if (errors==0) $display("TEST PASSED (%0d pixels)", N);
@@ -632,9 +632,6 @@ module tb_frame;
     @(posedge clk); @(posedge clk); rst_n=1; in_valid=1; in_pixel=stream[0];
     while (op < N) begin
       @(posedge clk);
-      if (in_ready && in_valid) begin
-        ip=ip+1; if (ip<N) in_pixel=stream[ip]; else in_valid=0;
-      end
       #1;
       if (out_valid) begin
         if (out_pixel !== gold[op]) begin
@@ -643,6 +640,9 @@ module tb_frame;
           errors=errors+1;
         end
         op=op+1;
+      end
+      if (in_ready && in_valid) begin
+        ip=ip+1; if (ip<N) in_pixel=stream[ip]; else in_valid=0;
       end
     end
     if (errors==0) $display("TEST PASSED (%0d pixels)", N);

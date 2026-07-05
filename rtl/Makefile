@@ -14,3 +14,15 @@ tb_usm_pixel:
 
 tb_vectors:
 	$(IV) -o $(B)/vec tb/tb_usm_pixel_vectors.v usm_pixel.v gaussian_blur.v unsharp_core.v && vvp $(B)/vec
+
+tb_line_buffer:
+	$(IV) -o $(B)/lb tb/tb_line_buffer.v line_buffer.v && vvp $(B)/lb
+
+tb_window_gen:
+	$(IV) -o $(B)/wg tb/tb_window_gen.v window_gen.v line_buffer.v && vvp $(B)/wg
+
+tb_usm_top:
+	$(IV) -o $(B)/top tb/tb_usm_top.v usm_top.v window_gen.v line_buffer.v usm_pixel.v gaussian_blur.v unsharp_core.v && vvp $(B)/top
+
+tb_frame:
+	$(IV) -o $(B)/frame tb/tb_frame.v usm_top.v window_gen.v line_buffer.v usm_pixel.v gaussian_blur.v unsharp_core.v && vvp $(B)/frame

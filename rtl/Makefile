@@ -26,3 +26,6 @@ tb_usm_top:
 
 tb_frame:
 	$(IV) -o $(B)/frame tb/tb_frame.v usm_top.v window_gen.v line_buffer.v usm_pixel.v gaussian_blur.v unsharp_core.v && vvp $(B)/frame
+
+tb_robust:
+	$(IV) -o $(B)/robust tb/tb_robust.v usm_top.v window_gen.v line_buffer.v usm_pixel.v gaussian_blur.v unsharp_core.v && vvp $(B)/robust

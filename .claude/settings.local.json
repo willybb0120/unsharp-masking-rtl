@@ -1,0 +1,5 @@
+{
+  "enabledPlugins": {
+    "fpga-design-flow@fpga-design-flow": true
+  }
+}

@@ -100,9 +100,9 @@
 
 分析圖（可重現：`cd sw && python make_figures.py`）：
 
-![最大誤差 vs k 位元](reports/figures/fig1_maxerr_vs_kbits.png)
+![最大誤差 vs k 位元](docs/reports/figures/fig1_maxerr_vs_kbits.png)
 
-![PSNR vs k 位元](reports/figures/fig2_psnr_vs_kbits.png)
+![PSNR vs k 位元](docs/reports/figures/fig2_psnr_vs_kbits.png)
 
 補充：模糊值的中間精度、四捨五入 vs 截斷，我也一併分析過，結論是「模糊截成 8-bit + 四捨五入」已足夠，不需要多留小數位。
 
@@ -127,9 +127,9 @@
 
 **意義**：真實影像的誤差比最壞情況還小，**佐證 Q4.4 對實際應用綽綽有餘**。
 
-![前後對比](reports/figures/fig4_before_after.png)
+![前後對比](docs/reports/figures/fig4_before_after.png)
 
-![不同 k 的效果](reports/figures/fig5_k_effect.png)
+![不同 k 的效果](docs/reports/figures/fig5_k_effect.png)
 
 ---
 

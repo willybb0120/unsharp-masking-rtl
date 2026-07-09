@@ -4,3 +4,4 @@ __pycache__/
 sw/golden/
 rtl/build/
 rtl/tb/vectors/
+.claude/
